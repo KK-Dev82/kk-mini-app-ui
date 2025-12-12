@@ -1,0 +1,222 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Soft Pastel Neumorphism Theme */
+:root {
+  --bg-primary: #f5f7fa;
+  --bg-card: #ffffff;
+  
+  --lavender: #e8dff5;
+  --mint: #d4f4dd;
+  --baby-blue: #d4e7f7;
+  --soft-yellow: #fff4d4;
+  --peach: #ffd4d4;
+  
+  --text-primary: #2d3748;
+  --text-secondary: #718096;
+}
+
+body {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: 'Anuphan', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* Top Navigation */
+.top-nav {
+  background: var(--bg-primary);
+  padding: 1.5rem;
+}
+
+.top-nav h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+
+/* Filter Chips */
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1.25rem;
+  border-radius: 20px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  background: white;
+  border: 2px solid #e2e8f0;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  transition: all 0.2s ease;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.filter-chip.active {
+  background: var(--lavender);
+  border: 2px solid #d4c5f9;
+  color: #6b46c1;
+}
+
+/* Neumorphic Card */
+.neu-card {
+  background: white;
+  border-radius: 24px;
+  border: 2px solid rgba(255, 255, 255, 0.8);
+  box-shadow: 
+    8px 8px 16px rgba(163, 177, 198, 0.3),
+    -8px -8px 16px rgba(255, 255, 255, 0.9);
+  padding: 1.25rem;
+  transition: all 0.3s ease;
+}
+
+/* Task Cards */
+.task-card {
+  border-radius: 20px;
+  padding: 1.25rem;
+  border: 2px solid;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.task-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+}
+
+.task-card-lavender {
+  background: var(--lavender);
+  border-color: #d4c5f9;
+}
+
+.task-card-mint {
+  background: var(--mint);
+  border-color: #b8e6c4;
+}
+
+.task-card-blue {
+  background: var(--baby-blue);
+  border-color: #b8d9f0;
+}
+
+.task-card-yellow {
+  background: var(--soft-yellow);
+  border-color: #ffe8a3;
+}
+
+.task-card-peach {
+  background: var(--peach);
+  border-color: #ffb8b8;
+}
+
+/* Status Chips */
+.status-chip {
+  display: inline-flex;
+  padding: 0.375rem 0.875rem;
+  border-radius: 16px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border: 1.5px solid;
+}
+
+.status-todo {
+  background: #fff4d4;
+  border-color: #ffe8a3;
+  color: #d69e2e;
+}
+
+.status-doing {
+  background: #d4e7f7;
+  border-color: #b8d9f0;
+  color: #3182ce;
+}
+
+.status-done {
+  background: #d4f4dd;
+  border-color: #b8e6c4;
+  color: #38a169;
+}
+
+/* Button */
+.btn-soft {
+  background: white;
+  border: 2px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 0.75rem 1.5rem;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-soft:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+}
+
+/* FAB */
+.fab {
+  position: fixed;
+  bottom: 5rem;
+  right: 1.5rem;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--lavender), var(--baby-blue));
+  border: 2px solid rgba(255,255,255,0.8);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  z-index: 40;
+}
+
+.fab:hover {
+  transform: scale(1.05);
+}
+
+/* Avatar */
+.avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid white;
+  object-fit: cover;
+}
+
+.avatar-group {
+  display: flex;
+}
+
+/* Text Styles */
+.text-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.4;
+}
+
+.text-body {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.icon-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
+/* Mobile Nav */
+.mobile-nav {
+  background: white;
+  border-radius: 24px 24px 0 0;
+  border-top: 2px solid #e2e8f0;
+  box-shadow: 0 -4px 16px rgba(0,0,0,0.08);
+}
