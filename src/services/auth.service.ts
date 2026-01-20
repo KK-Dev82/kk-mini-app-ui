@@ -1,11 +1,16 @@
-import { apiClient } from '@/lib/api-client';
-import { User } from '@/types/user';
+import { api } from '@/utils/api';
+import { User, OAuthCallbackRequest, AuthResponse } from '@/types/user';
 
 export const authService = {
-  getUser: () => apiClient.get<User>('/auth/me'),
+  getUser: (): Promise<User> => 
+    fetch('/api/users/profile')
+      .then(res => res.json()),
+  
+  oauthCallback: (data: OAuthCallbackRequest): Promise<AuthResponse> => 
+    api.post('/auth/oauth/callback', data),
   
   logout: () => {
-    localStorage.removeItem('access_token');
+    document.cookie = 'backend_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
     window.location.href = '/api/auth/logout?returnTo=/login';
   }
 };

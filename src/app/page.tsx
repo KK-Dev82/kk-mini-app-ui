@@ -1,13 +1,67 @@
-import { auth0 } from '@/lib/auth0';
+'use client';
+import { useUser } from '@auth0/nextjs-auth0/client';
+import { useEffect, useState } from 'react';
 import LoginButton from '@/components/LoginButton';
 import LogoutButton from '@/components/LogoutButton';
 import CheckInCard from '@/components/features/checkin/CheckInCard';
+import WeeklyTasks from '@/components/features/tasks/WeeklyTasks';
 import TimeBanner from '@/components/layouts/TimeBanner';
 import UserBadge from '@/components/ui/UserBadge';
+import TrelloLinkModal from '@/components/modals/TrelloLinkModal';
+import { authService } from '@/services/auth.service';
+import { User } from '@/types/user';
 
-export default async function HomePage() {
-  const session = await auth0.getSession();
-  const user = session?.user;
+export default function HomePage() {
+  const { user, isLoading } = useUser();
+  const [userData, setUserData] = useState<User | null>(null);
+  const [showTrelloModal, setShowTrelloModal] = useState(false);
+  const [isInitialized, setIsInitialized] = useState(false);
+
+  console.log('userๅ/_', user);
+
+  useEffect(() => {
+    if (user) {
+      initializeApp();
+    }
+  }, [user]);
+
+  const initializeApp = async () => {
+    try {
+      const callbackResponse = await fetch('/api/auth/callback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          sub: user.sub!,
+          email: user.email!,
+          name: user.name!,
+          picture: user.picture!,
+          given_name: user.given_name || '',
+          family_name: user.family_name || '',
+          email_verified: user.email_verified || false
+        })
+      });
+      
+      const callbackData = await callbackResponse.json();
+      if (callbackData.access_token) {
+        document.cookie = `backend_token=${callbackData.access_token}; path=/; max-age=${60 * 60 * 24 * 7}`;
+        
+        const userProfile = await authService.getUser();
+        setUserData(userProfile);
+        console.log('success fetch user profile:', userProfile);
+        
+        if (!userProfile.trelloMemberId) {
+          console.log('test condition check - no trello id');
+          setShowTrelloModal(true);
+        }
+        
+        setIsInitialized(true);
+      }
+    } catch (error) {
+      console.error('App initialization failed:', error);
+    }
+  };
+
+  if (isLoading) return <div>Loading...</div>;
 
   if (!user) {
     return (
@@ -36,11 +90,31 @@ export default async function HomePage() {
           name={user?.name || user?.nickname} 
           picture={user?.picture} 
         />
-        <CheckInCard />
+        {!isInitialized ? (
+          <div className="bg-white rounded-[28px] p-6 shadow-lg">
+            <div className="animate-pulse space-y-4">
+              <div className="h-20 bg-gray-200 rounded"></div>
+              <div className="h-40 bg-gray-200 rounded"></div>
+            </div>
+          </div>
+        ) : (
+          <>
+            <CheckInCard />
+            <WeeklyTasks />
+          </>
+        )}
       </div>
       <div className="fixed top-4 right-4 z-50">
         <LogoutButton />
       </div>
+      
+      <TrelloLinkModal 
+        isOpen={showTrelloModal}
+        onClose={() => setShowTrelloModal(false)}
+        onSuccess={() => {
+          authService.getUser().then(setUserData);
+        }}
+      />
     </div>
   );
 }
