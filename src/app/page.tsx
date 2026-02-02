@@ -16,6 +16,8 @@ export default function HomePage() {
   const [userData, setUserData] = useState<User | null>(null);
   const [showTrelloModal, setShowTrelloModal] = useState(false);
   const [isInitialized, setIsInitialized] = useState(false);
+  const [initError, setInitError] = useState<string | null>(null);
+  const [showWhitelistError, setShowWhitelistError] = useState(false);
 
   console.log('userๅ/_', user);
 
@@ -27,6 +29,9 @@ export default function HomePage() {
 
   const initializeApp = async () => {
     try {
+      setInitError(null);
+      console.log('Starting initializeApp...');
+      
       const callbackResponse = await fetch('/api/auth/callback', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -41,10 +46,26 @@ export default function HomePage() {
         })
       });
       
+      console.log('Callback response status:', callbackResponse.status);
       const callbackData = await callbackResponse.json();
+      console.log('Callback data:', callbackData);
+      
+      // ตรวจสอบ whitelist error
+      if (!callbackResponse.ok || callbackData.error || callbackData.success === false) {
+        if (callbackData.message?.includes('not whitelisted') || 
+            callbackData.message?.includes('not authorized') ||
+            callbackData.message?.includes('not approved')) {
+          setShowWhitelistError(true);
+          return;
+        }
+        throw new Error(callbackData.message || 'Authentication failed');
+      }
+      
       if (callbackData.access_token) {
+        console.log('Got access token, setting cookie...');
         document.cookie = `backend_token=${callbackData.access_token}; path=/; max-age=${60 * 60 * 24 * 7}`;
         
+        console.log('Fetching user profile...');
         const userProfile = await authService.getUser();
         setUserData(userProfile);
         console.log('success fetch user profile:', userProfile);
@@ -54,10 +75,15 @@ export default function HomePage() {
           setShowTrelloModal(true);
         }
         
+        console.log('Setting isInitialized to true');
         setIsInitialized(true);
+      } else {
+        console.error('No access_token in response');
+        setInitError('ไม่ได้รับ token จากเซิร์ฟเวอร์');
       }
     } catch (error) {
       console.error('App initialization failed:', error);
+      setInitError('ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์ได้ กรุณาลองใหม่อีกครั้ง');
     }
   };
 
@@ -91,12 +117,31 @@ export default function HomePage() {
           picture={user?.picture} 
         />
         {!isInitialized ? (
-          <div className="bg-white rounded-[28px] p-6 shadow-lg">
-            <div className="animate-pulse space-y-4">
-              <div className="h-20 bg-gray-200 rounded"></div>
-              <div className="h-40 bg-gray-200 rounded"></div>
+          initError ? (
+            <div className="bg-white rounded-[28px] p-6 shadow-lg text-center">
+              <div className="w-16 h-16 rounded-full bg-red-100 flex items-center justify-center mx-auto mb-4">
+                <svg className="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <h3 className="text-lg font-bold text-gray-900 mb-2">เกิดข้อผิดพลาด</h3>
+              <p className="text-gray-600 mb-4">{initError}</p>
+              <button 
+                onClick={() => window.location.href = '/api/auth/logout'}
+                className="bg-red-600 text-white px-6 py-2 rounded-lg hover:bg-red-700"
+              >
+                ออกจากระบบ
+              </button>
             </div>
-          </div>
+          ) : (
+            <div className="bg-white rounded-[28px] p-6 shadow-lg">
+              <div className="animate-pulse space-y-4">
+                <div className="h-20 bg-gray-200 rounded"></div>
+                <div className="h-40 bg-gray-200 rounded"></div>
+              </div>
+              <p className="text-center text-gray-500 mt-4">กำลังโหลดข้อมูล...</p>
+            </div>
+          )
         ) : (
           <>
             <CheckInCard />
@@ -115,6 +160,24 @@ export default function HomePage() {
           authService.getUser().then(setUserData);
         }}
       />
+      
+      {/* Whitelist Error Modal */}
+      {showWhitelistError && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[100] p-4">
+          <div className="bg-white rounded-[28px] p-8 max-w-md w-full text-center shadow-2xl">
+            <div className="w-20 h-20 rounded-full bg-red-100 flex items-center justify-center mx-auto mb-6">
+              <svg className="w-10 h-10 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <h2 className="text-2xl font-bold text-gray-900 mb-4">ไม่สามารถเข้าสู่ระบบได้</h2>
+            <p className="text-gray-600 mb-2">อีเมลของคุณไม่ได้รับอนุญาต</p>
+            <p className="text-gray-600 mb-8">ให้เข้าใช้ระบบ</p>
+            <p className="text-sm text-gray-500 mb-6">กรุณาติดต่อผู้ดูแลระบบ</p>
+            <LogoutButton />
+          </div>
+        </div>
+      )}
     </div>
   );
 }
